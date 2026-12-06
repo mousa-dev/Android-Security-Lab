@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--
+        ⚠️ STAGE 0 VULNERABILITIES:
+        - android:allowBackup="true"           (Session 4: local data backup risk)
+        - android:usesCleartextTraffic="true"  (Session 3: allows unencrypted HTTP)
+    -->
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AndroidSecurityLab"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- ⚠️ STAGE 0 VULNERABILITY (Session 5): Unverified Custom Scheme Deep Link -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="open"
+                    android:scheme="securitylab" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            ⚠️ STAGE 0 VULNERABILITY (Session 5): Exported internal Activity!
+            Any app or ADB command can launch this directly, bypassing the Vault screen:
+            adb shell am start -n com.mahmoud.securitylab/.ui.AdminPanelActivity
+        -->
+        <activity
+            android:name=".ui.AdminPanelActivity"
+            android:exported="true"
+            android:label="Internal Admin Panel" />
+
+    </application>
+
+</manifest>
