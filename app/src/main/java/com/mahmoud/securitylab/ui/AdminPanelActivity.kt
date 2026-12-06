@@ -16,12 +16,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mahmoud.securitylab.security.SecretValidator
 import com.mahmoud.securitylab.ui.theme.AndroidSecurityLabTheme
+import com.mahmoud.securitylab.ui.theme.EmeraldSecure
 import com.mahmoud.securitylab.ui.theme.RoseVulnerable
 
 /**
- * ⚠️ STAGE 0 VULNERABILITY (Session 5):
+ * ⚠️ STAGE 0–4 VULNERABILITY (Fixed in Stage 5 — Session 5):
  * Declared android:exported="true" in AndroidManifest.xml by mistake!
  * Can be launched directly without unlocking the Secret Vault.
  */
@@ -45,13 +45,13 @@ class AdminPanelActivity : ComponentActivity() {
                             color = RoseVulnerable
                         )
                         Text(
-                            text = "If you reached this screen via ADB without unlocking the Vault, android:exported=\"true\" leaked an internal screen!",
+                            text = "If you reached this screen via ADB without unlocking the Vault, android:exported=\"true\" leaked an internal screen! (Will be locked down in Stage 5).",
                             color = Color(0xFFE2E8F0)
                         )
                         Text(
-                            text = "Exposed Key: ${SecretValidator.getExposedBuildConfigKey()}",
+                            text = "Stage 2 Status: PAID_API_KEY removed from BuildConfig ✅",
                             fontFamily = FontFamily.Monospace,
-                            color = Color(0xFFFCD34D)
+                            color = EmeraldSecure
                         )
                     }
                 }

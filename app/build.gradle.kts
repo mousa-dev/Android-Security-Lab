@@ -7,21 +7,29 @@ plugins {
 android {
     namespace = "com.mahmoud.securitylab"
     compileSdk = 36
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "com.mahmoud.securitylab"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1-stage1-r8-rasp"
+        versionCode = 3
+        versionName = "1.2-stage2-secrets-ndk"
 
-        // ⚠️ STILL EXPOSED IN STAGE 1 (Fixed in Stage 2 — Session 2):
-        // Notice in JADX that even WITH R8 enabled, BuildConfig strings survive as plain text!
+        // ✅ STAGE 2 HARDENING (Session 2):
+        // PAID_API_KEY removed completely! Only non-secret Backend Proxy URL stays in BuildConfig.
         buildConfigField(
             "String",
-            "PAID_API_KEY",
-            "\"sk_live_DEMO_EXPOSED_IN_BUILDCONFIG_998877\""
+            "BACKEND_PROXY_URL",
+            "\"https://api.example-backend.com/\""
         )
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.31.6"
+        }
     }
 
     buildTypes {

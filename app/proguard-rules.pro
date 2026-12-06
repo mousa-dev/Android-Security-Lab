@@ -27,3 +27,9 @@
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
+
+# 6. ✅ STAGE 2 (Session 2): Surgical JNI keep rule ONLY for the NativeSecretVault bridge
+#    Required so ART can bind Kotlin `external fun` to C++ `Java_com_mahmoud_...` in libsecurity_vault.so
+-keep class com.mahmoud.securitylab.security.NativeSecretVault {
+    native <methods>;
+}

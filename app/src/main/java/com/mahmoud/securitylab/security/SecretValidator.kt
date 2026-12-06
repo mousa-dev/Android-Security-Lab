@@ -1,52 +1,52 @@
 package com.mahmoud.securitylab.security
 
-import android.util.Base64
-import android.util.Log
-import com.mahmoud.securitylab.BuildConfig
+import java.security.MessageDigest
 
 /**
- * ⚠️ STAGE 0 VULNERABLE IMPLEMENTATION (Sessions 1 & 2)
+ * ✅ STAGE 2 HARDENED (Session 2):
+ * - Removed `BuildConfig.PAID_API_KEY` completely (moved to Backend Proxy pattern).
+ * - Removed `HARDCODED_CRYPTO_KEY` & `Base64` encoded secret from Kotlin.
+ * - Removed `Log.d("VAULT_DEBUG", ...)` secret leak.
+ * - Delegates verification to Native C++ constant-time check in [NativeSecretVault].
  *
- * Intentional issues for team training & JADX/MobSF inspection:
- * 1. Meaningful class/method names exposed when isMinifyEnabled = false.
- * 2. Hardcoded Base64 "obfuscated" secret — trivial to inspect & decode in JADX.
- * 3. Plain-text UI feedback strings ("This is the correct secret!") act as search landmarks.
- * 4. Hardcoded crypto key & BuildConfig.PAID_API_KEY exposed in DEX bytecode.
- * 5. Local boolean check [isPremiumUser] with no server-side verification.
+ * Note: For real subscription / entitlement decisions (e.g. `isPremiumUser`),
+ * always verify server-side via Google Play Developer API + Play Integrity!
  */
 object SecretValidator {
 
-    // Base64 of "AndroidSecLab2026" — Base64 is encoding, NOT encryption!
-    private const val ENCODED_VAULT_SECRET = "QW5kcm9pZFNlY0xhYjIwMjY="
+    private var vaultUnlocked: Boolean = false
 
-    // ⚠️ Session 2: Hardcoded secret directly in Kotlin source
-    const val HARDCODED_CRYPTO_KEY = "AES_DEMO_KEY_DO_NOT_HARDCODE_123"
-
-    // ⚠️ Session 1 & 5: Client-only feature flag easily altered if app is tampered with
-    private var premiumUnlockedLocally: Boolean = false
-
-    fun getExposedBuildConfigKey(): String = BuildConfig.PAID_API_KEY
-
-    fun isPremiumUser(): Boolean = premiumUnlockedLocally
+    fun isVaultUnlocked(): Boolean = vaultUnlocked
 
     fun verifySecret(userInput: String): ValidationResult {
-        val expectedBytes = Base64.decode(ENCODED_VAULT_SECRET, Base64.DEFAULT)
-        val expectedSecret = String(expectedBytes, Charsets.UTF_8)
-
-        // ⚠️ Session 4: Logging sensitive comparison inputs in Release!
-        Log.d("VAULT_DEBUG", "Checking input='$userInput' against expected='$expectedSecret'")
-
-        return if (expectedSecret == userInput.trim()) {
-            premiumUnlockedLocally = true
+        val valid = NativeSecretVault.verifyVaultCode(userInput)
+        return if (valid) {
+            vaultUnlocked = true
             ValidationResult(
                 isValid = true,
-                message = "This is the correct secret! Vault & Pro features unlocked."
+                message = "Access granted via Native C++ constant-time check."
             )
         } else {
             ValidationResult(
                 isValid = false,
-                message = "Wrong secret code. Try again!"
+                message = "Invalid code. Try again."
             )
+        }
+    }
+
+    /**
+     * Demonstrates safe scoped access to an offline `assets/` DB passphrase:
+     * opens bytes from C++ Split-XOR, computes a SHA-256 preview (never prints the key!),
+     * and zeroes the ByteArray immediately in `finally`.
+     */
+    fun auditOfflineDbPassphraseLifecycle(): String {
+        return NativeSecretVault.useOfflineAssetsDbPassphrase { passphraseBytes ->
+            val len = passphraseBytes.size
+            val shaPrefix = MessageDigest.getInstance("SHA-256")
+                .digest(passphraseBytes)
+                .take(4)
+                .joinToString("") { "%02X".format(it) }
+            "Fetched $len-byte key from C++ (SHA256:$shaPrefix...) → Wiped via fill(0) ✅"
         }
     }
 }

@@ -1,7 +1,6 @@
 package com.mahmoud.securitylab.data.network
 
 import android.util.Log
-import com.mahmoud.securitylab.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -9,10 +8,12 @@ import okhttp3.Request
 import okhttp3.logging.HttpLoggingInterceptor
 
 /**
- * ⚠️ STAGE 0 VULNERABILITIES (Session 3):
- * 1. HttpLoggingInterceptor.Level.BODY enabled unconditionally (even in Release!).
- * 2. No Certificate Pinning (vulnerable to MITM proxies on untrusted networks).
- * 3. Sends BuildConfig.PAID_API_KEY and user token over cleartext HTTP if URL is http://.
+ * ⚠️ STILL VULNERABLE FOR STAGE 3 (Session 3):
+ * 1. HttpLoggingInterceptor.Level.BODY enabled unconditionally.
+ * 2. No Certificate Pinning (vulnerable to MITM proxies).
+ * 3. Allows cleartext HTTP (fixed in Stage 3 with network_security_config.xml).
+ *
+ * ✅ FIXED IN STAGE 2: Removed `X-Api-Key: BuildConfig.PAID_API_KEY` — no paid key on client!
  */
 object InsecureNetworkClient {
 
@@ -32,7 +33,6 @@ object InsecureNetworkClient {
                 val request = Request.Builder()
                     .url(url.trim())
                     .addHeader("Authorization", "Bearer ${authToken.ifBlank { "demo_jwt_token_12345" }}")
-                    .addHeader("X-Api-Key", BuildConfig.PAID_API_KEY)
                     .get()
                     .build()
 

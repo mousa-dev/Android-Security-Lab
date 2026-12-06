@@ -16,6 +16,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,21 +30,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.mahmoud.securitylab.data.network.BackendProxyClient
 import com.mahmoud.securitylab.security.RuntimeSecurityGuard
 import com.mahmoud.securitylab.security.SecretValidator
 import com.mahmoud.securitylab.ui.theme.AmberWarn
 import com.mahmoud.securitylab.ui.theme.CyanAccent
 import com.mahmoud.securitylab.ui.theme.EmeraldSecure
-import com.mahmoud.securitylab.ui.theme.RoseVulnerable
 import com.mahmoud.securitylab.ui.theme.SlateSurface
 
 @Composable
 fun SecretVaultScreen(deepLinkNote: String?) {
     val context = LocalContext.current
     var secretInput by remember { mutableStateOf("") }
-    var feedbackText by remember { mutableStateOf("Enter the secret code to unlock the Vault.") }
-    var isUnlocked by remember { mutableStateOf(SecretValidator.isPremiumUser()) }
+    var feedbackText by remember { mutableStateOf("Enter the vault code (verified in Native C++).") }
+    var isUnlocked by remember { mutableStateOf(SecretValidator.isVaultUnlocked()) }
     var raspReport by remember { mutableStateOf(RuntimeSecurityGuard.runAudit(context)) }
+    var ndkAuditStatus by remember { mutableStateOf("Tap button to test scoped C++ Split-XOR key lifecycle.") }
+    val proxyPreview = remember { BackendProxyClient.buildProxyRequestPreview("", "") }
 
     Column(
         modifier = Modifier
@@ -52,7 +55,7 @@ fun SecretVaultScreen(deepLinkNote: String?) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // ✅ Stage 1 Banner
+        // ✅ Stage 2 Banner
         Card(
             colors = CardDefaults.cardColors(containerColor = Color(0xFF064E3B)),
             border = BorderStroke(1.dp, EmeraldSecure),
@@ -60,21 +63,126 @@ fun SecretVaultScreen(deepLinkNote: String?) {
         ) {
             Column(Modifier.padding(14.dp)) {
                 Text(
-                    text = "STAGE 1 • R8 FULL MODE + LOG STRIP + RASP GUARD",
+                    text = "STAGE 2 • ZERO BUILDCONFIG KEYS + NDK + PROXY",
                     color = EmeraldSecure,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelLarge
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "✅ R8 Obfuscation & Shrinking ON • ✅ Release Log.d Stripped • ✅ Live RASP Checks\n⚠️ Still open for Stages 2–5: BuildConfig Key, Plain DB/Prefs, HTTP, Exported Admin",
+                    text = "✅ R8 + Log Strip + RASP • ✅ 0 Paid Keys in BuildConfig/DEX • ✅ C++ Split-XOR Vault\n⚠️ Still open for Stages 3–5: HTTP/WebView, Plain Room/Prefs, Exported Admin",
                     color = Color(0xFFD1FAE5),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
         }
 
-        // ✅ Session 1 Defense Card: Live Runtime Security Monitor (RASP)
+        if (!deepLinkNote.isNullOrBlank()) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                border = BorderStroke(1.dp, AmberWarn),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Deep Link Received (Unvalidated): $deepLinkNote",
+                    color = AmberWarn,
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        // ✅ Session 2 Defense Card: Secrets & NDK Vault Audit
+        Card(
+            colors = CardDefaults.cardColors(containerColor = SlateSurface),
+            border = BorderStroke(1.dp, EmeraldSecure),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Session 2 Hardened: Secrets & Keys",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = EmeraldSecure
+                )
+                Text(
+                    text = "1. Paid API Keys → Backend Proxy (${proxyPreview.endpoint})\n   Client keys in BuildConfig: 0 ✅",
+                    fontFamily = FontFamily.Monospace,
+                    color = Color(0xFFD1FAE5),
+                    style = MaterialTheme.typography.labelSmall
+                )
+                Text(
+                    text = "2. Offline assets/ DB Passphrase → Native C++ Split-XOR (libsecurity_vault.so)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CyanAccent,
+                    fontWeight = FontWeight.SemiBold
+                )
+                OutlinedButton(
+                    onClick = { ndkAuditStatus = SecretValidator.auditOfflineDbPassphraseLifecycle() },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Test NDK Scoped Key Access + RAM Wipe")
+                }
+                Text(
+                    text = ndkAuditStatus,
+                    fontFamily = FontFamily.Monospace,
+                    color = Color(0xFF94A3B8),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
+
+        // Native C++ Vault Check
+        Card(
+            colors = CardDefaults.cardColors(containerColor = SlateSurface),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Native C++ Constant-Time Vault Check",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = CyanAccent
+                )
+                Text(
+                    text = "Zero Base64 strings in Kotlin — comparison runs inside libsecurity_vault.so & wipes RAM.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF94A3B8)
+                )
+                OutlinedTextField(
+                    value = secretInput,
+                    onValueChange = { secretInput = it },
+                    label = { Text("Enter Vault Code") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Button(
+                    onClick = {
+                        val result = SecretValidator.verifySecret(secretInput)
+                        isUnlocked = result.isValid
+                        feedbackText = result.message
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = Color(0xFF0F172A))
+                ) {
+                    Text("Verify in Native C++", fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    text = feedbackText,
+                    color = if (isUnlocked) EmeraldSecure else Color(0xFFFDA4AF),
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
+        // Live RASP Monitor (from Stage 1)
         Card(
             colors = CardDefaults.cardColors(containerColor = SlateSurface),
             border = BorderStroke(1.dp, CyanAccent),
@@ -128,120 +236,6 @@ fun SecretVaultScreen(deepLinkNote: String?) {
                         )
                     }
                 }
-            }
-        }
-
-        if (!deepLinkNote.isNullOrBlank()) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                border = BorderStroke(1.dp, AmberWarn),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Deep Link Received (Unvalidated): $deepLinkNote",
-                    color = AmberWarn,
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-
-        // Session 1 Demo: Secret Code Validator
-        Card(
-            colors = CardDefaults.cardColors(containerColor = SlateSurface),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = "Session 1 Lab: Secret Vault Check",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = CyanAccent
-                )
-                Text(
-                    text = "Inspect SecretValidator in JADX to discover the hidden code — or compare after enabling R8.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF94A3B8)
-                )
-                OutlinedTextField(
-                    value = secretInput,
-                    onValueChange = { secretInput = it },
-                    label = { Text("Enter Secret Code") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Button(
-                    onClick = {
-                        val result = SecretValidator.verifySecret(secretInput)
-                        isUnlocked = result.isValid
-                        feedbackText = result.message
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = Color(0xFF0F172A))
-                ) {
-                    Text("Verify Secret", fontWeight = FontWeight.Bold)
-                }
-                Text(
-                    text = feedbackText,
-                    color = if (isUnlocked) EmeraldSecure else Color(0xFFFDA4AF),
-                    fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("Local Pro Status:", color = Color(0xFF94A3B8), style = MaterialTheme.typography.bodySmall)
-                    Text(
-                        text = if (isUnlocked) "PRO UNLOCKED (Local Flag)" else "FREE TIER",
-                        color = if (isUnlocked) EmeraldSecure else AmberWarn,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        }
-
-        // Session 2 Demo: Exposed Keys
-        Card(
-            colors = CardDefaults.cardColors(containerColor = SlateSurface),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Session 2 Lab: Exposed Client Keys",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = AmberWarn
-                )
-                Text(
-                    text = "BuildConfig.PAID_API_KEY:",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF94A3B8)
-                )
-                Text(
-                    text = SecretValidator.getExposedBuildConfigKey(),
-                    fontFamily = FontFamily.Monospace,
-                    color = RoseVulnerable,
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Text(
-                    text = "Hardcoded Crypto Key:",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF94A3B8)
-                )
-                Text(
-                    text = SecretValidator.HARDCODED_CRYPTO_KEY,
-                    fontFamily = FontFamily.Monospace,
-                    color = RoseVulnerable,
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
         }
     }

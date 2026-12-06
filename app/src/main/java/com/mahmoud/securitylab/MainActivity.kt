@@ -58,7 +58,7 @@ fun SecurityLabApp(deepLinkNote: String?) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Android Security Lab  •  Stage 1",
+                        text = "Android Security Lab  •  Stage 2",
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
