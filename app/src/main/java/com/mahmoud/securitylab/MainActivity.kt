@@ -6,8 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Notes
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -58,7 +58,7 @@ fun SecurityLabApp(deepLinkNote: String?) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Android Security Lab  •  Stage 0",
+                        text = "Android Security Lab  •  Stage 1",
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
@@ -77,7 +77,7 @@ fun SecurityLabApp(deepLinkNote: String?) {
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.Notes, contentDescription = "Storage") },
+                    icon = { Icon(Icons.AutoMirrored.Filled.Notes, contentDescription = "Storage") },
                     label = { Text("DB & Prefs") }
                 )
                 NavigationBarItem(

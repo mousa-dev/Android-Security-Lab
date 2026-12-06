@@ -12,11 +12,11 @@ android {
         applicationId = "com.mahmoud.securitylab"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0-stage0-vulnerable"
+        versionCode = 2
+        versionName = "1.1-stage1-r8-rasp"
 
-        // ⚠️ STAGE 0 VULNERABILITY (Session 2): Paid secret key embedded directly in BuildConfig!
-        // Open the Release APK in JADX -> BuildConfig.class to see this in plain text.
+        // ⚠️ STILL EXPOSED IN STAGE 1 (Fixed in Stage 2 — Session 2):
+        // Notice in JADX that even WITH R8 enabled, BuildConfig strings survive as plain text!
         buildConfigField(
             "String",
             "PAID_API_KEY",
@@ -26,9 +26,10 @@ android {
 
     buildTypes {
         release {
-            // ⚠️ STAGE 0 VULNERABILITY (Session 1): R8 minification & shrinking are DISABLED!
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // ✅ STAGE 1 HARDENING (Session 1):
+            // R8 Full Mode (AGP 9 default) + Code & Resource Shrinking + Name Obfuscation
+            isMinifyEnabled = true
+            isShrinkResources = true
             isDebuggable = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
